@@ -1,0 +1,199 @@
+
+\section{Linear Regression}
+
+\subsection{Linear Regression Model with One Variable}
+
+\textbf{Model}
+\[
+f_{w,b}(x) = wx + b
+\]
+
+\textbf{Parameters}
+\[
+w,\ b
+\]
+
+\textbf{Cost Function}
+\[
+J(w,b) = \frac{1}{2m} \sum_{i=1}^{m} \bigl( f_{w,b}(x^{(i)}) - y^{(i)} \bigr)^2
+\]
+
+\textbf{Objective}
+\[
+\operatorname{minimize}\ J(w,b)
+\]
+
+To minimize \(J\), we use \textbf{gradient descent}. The algorithm simultaneously updates \(w\) and \(b\) as follows:
+
+\textbf{Gradient Descent Algorithm}
+\[
+\begin{aligned}
+&\text{repeat until convergence }  \\
+&\qquad w := w - \alpha\,\frac{\partial J}{\partial w} \\
+&\qquad b := b - \alpha\,\frac{\partial J}{\partial b} 
+&
+\end{aligned}
+\]
+
+where \(\alpha\) is the learning rate, and the partial derivatives are:
+\[
+\frac{\partial J}{\partial w} = \frac{1}{m} \sum_{i=1}^{m} \bigl( f_{w,b}(x^{(i)}) - y^{(i)} \bigr) x^{(i)}
+\]
+\[
+\frac{\partial J}{\partial b} = \frac{1}{m} \sum_{i=1}^{m} \bigl( f_{w,b}(x^{(i)}) - y^{(i)} \bigr)
+\]
+
+\textbf{Note:} The updates must be \emph{simultaneous}, meaning we compute both partial derivatives using the current values of \(w\) and \(b\) before overwriting them.
+
+步长给定的情况下, 梯度方向是J下降最快的方向, 这是可以由柯西不等式证明的, 具体可以参照附录B
+
+在线性回归中, 我们的目的寻找J的最小值, 这个问题除了广为使用的梯度下降法外, 还可以使用解析解法, 我们把它叫做正规方程法, 详情可见附录A。
+
+\subsection{Linear Regression Model with Multiple Variables}
+
+Just like the last part, we can get the Gradient Descent Algorithm for multiple variables:
+
+\textbf{Hypothesis:}
+\[
+h_\theta(x) = \theta_0 + \theta_1 x_1 + \cdots + \theta_n x_n = \theta^T x
+\]
+where we set \(x_0 = 1\) to include the intercept term, so \(\theta, x \in \mathbb{R}^{n+1}\).
+
+\textbf{Cost function (Still use MSE):}
+\[
+J(\theta) = \frac{1}{2m} \sum_{i=1}^{m} \bigl( h_\theta(x^{(i)}) - y^{(i)} \bigr)^2
+\]
+
+\textbf{Gradient of the cost:}
+For each parameter \(\theta_j\) (\(j=0,1,\dots,n\)):
+\[
+\frac{\partial J}{\partial \theta_j} = \frac{1}{m} \sum_{i=1}^{m} \bigl( h_\theta(x^{(i)}) - y^{(i)} \bigr)\, x_j^{(i)}
+\]
+
+\textbf{Parameter update (simultaneously for all \(j\)):}
+\[
+\theta_j := \theta_j - \alpha \frac{\partial J}{\partial \theta_j}
+\]
+where \(\alpha > 0\) is the learning rate.
+
+Let $m$ be the number of training examples and $n$ the number of features.
+To include the intercept term, we set $x_0 = 1$ for every example and work with
+$n+1$ parameters.
+
+\medskip
+\textbf{Parameter vector $\theta$} \hfill $(n+1) \times 1$ column vector
+\[
+\theta = \begin{pmatrix}
+\theta_0 \\
+\theta_1 \\
+\vdots \\
+\theta_n
+\end{pmatrix}
+\]
+
+\medskip
+\textbf{Design matrix $X$} \hfill $m \times (n+1)$ matrix
+\[
+X = \begin{pmatrix}
+1 & x_1^{(1)} & x_2^{(1)} & \cdots & x_n^{(1)} \\[4pt]
+1 & x_1^{(2)} & x_2^{(2)} & \cdots & x_n^{(2)} \\[4pt]
+\vdots & \vdots & \vdots & \ddots & \vdots \\[4pt]
+1 & x_1^{(m)} & x_2^{(m)} & \cdots & x_n^{(m)}
+\end{pmatrix}
+\]
+
+\medskip
+\textbf{Note:} 
+\begin{itemize}
+    \item The first column of $X$ is all 1's, corresponding to $x_0^{(i)}=1$.
+    \item If feature scaling is applied (e.g., Z-score standardization),
+          each column $j=1,\dots,n$ is replaced by its scaled values,
+          but the first column stays unchanged.
+\end{itemize}
+
+\medskip
+\textbf{Vectorized implementation (efficient with large \(n\)):}
+\[
+\theta := \theta - \alpha \cdot \frac{1}{m} X^T (X \theta - y)
+\]
+Here \(X\) is the \(m \times (n+1)\) design matrix (first column all 1's), and \(y \in \mathbb{R}^m\).
+
+\textbf{Note:}in Python Numpy, np.dot(w,x) is faster than for Function.
+
+\medskip
+\textbf{Feature scaling (crucial for convergence):}
+- \textbf{Standardization (Z-score):} replace \(x_j\) by \(\frac{x_j - \mu_j}{\sigma_j}\) (using training set statistics).
+- \textbf{Mean normalization:} \(x_j \leftarrow \frac{x_j - \mu_j}{\max - \min}\).
+- Scaling ensures contours of \(J(\theta)\) are more circular, allowing gradient descent to converge faster.
+- \(x_0 = 1\) is \textbf{not} scaled.
+
+\textbf{Note:}不做特征缩放, 会导致成本函数的等高线图关于某个参数过窄或过宽, 这是不利于收敛的。
+
+\medskip
+\textbf{Algorithm outline (batch gradient descent):}
+\begin{enumerate}
+    \item Feature-scale the training data (except \(x_0\)).
+    \item Add the intercept column \(x_0 = 1\) to form \(X\).
+    \item Initialize \(\theta\) (e.g., \(\mathbf{0}\)).
+    \item Repeat until convergence:
+        \begin{itemize}
+            \item Compute predictions \(\hat{y} = X\theta\)
+            \item Compute gradient \(\nabla_\theta J = \frac{1}{m} X^T (\hat{y} - y)\)
+            \item Update \(\theta := \theta - \alpha \nabla_\theta J\)
+        \end{itemize}
+    \item Stop when \(\|\nabla_\theta J\| < \epsilon\) or after a maximum number of iterations.
+\end{enumerate}
+
+\medskip
+\textbf{Choosing the learning rate \(\alpha\):}
+\begin{itemize}
+    \item If \(\alpha\) is too large, \(J(\theta)\) may diverge or oscillate.
+    \item If \(\alpha\) is too small, convergence is very slow.
+    \item Practical tip: monitor \(J(\theta)\) at each iteration; if it decreases steadily, \(\alpha\) is likely appropriate.
+\end{itemize}
+
+\medskip
+\textbf{When to use gradient descent vs. normal equation:}
+\begin{itemize}
+    \item If \(n\) is very large (e.g., \(n > 10^4\)), gradient descent is computationally cheaper.
+    \item If \(n\) is small and \((X^T X)\) is invertible, the normal equation \(\theta = (X^T X)^{-1} X^T y\) gives an exact solution without iterations.
+\end{itemize}
+
+This directly extends the univariate method from last part by treating each feature dimension uniformly – the only change is that the gradient now contains \(n+1\) partial derivatives, and feature scaling becomes essential to balance the updates across dimensions.
+
+\textbf{Feature Engineering}
+
+Using intuition(直觉) to design new features by transforming or combining original features.
+
+\textbf{Polynomial Regression}
+\begin{itemize}
+    \item Extends linear regression by adding powers and interaction terms of the original features as new features. 
+    The model remains linear in $\theta$, so all linear regression techniques (normal equation, gradient descent) still apply.
+    
+    \item \textbf{Univariate degree-$d$ model:}
+    \[
+        h_\theta(x) = \theta_0 + \theta_1 x + \theta_2 x^2 + \cdots + \theta_d x^d
+    \]
+    
+    \item \textbf{Multivariate example} (2 features, degree 2 with interaction):
+    \[
+        h_\theta(\mathbf{x}) = \theta_0 + \theta_1 x_1 + \theta_2 x_2 + \theta_3 x_1^2 + \theta_4 x_2^2 + \theta_5 x_1 x_2
+    \]
+    
+    \item \textbf{Design matrix:} Each generated polynomial feature becomes a column. For a single feature $x$ and $d=3$:
+    \[
+        X_{\text{poly}} = \begin{pmatrix}
+            1 & x^{(1)} & (x^{(1)})^2 & (x^{(1)})^3 \\
+            1 & x^{(2)} & (x^{(2)})^2 & (x^{(2)})^3 \\
+            \vdots & \vdots & \vdots & \vdots
+        \end{pmatrix}
+    \]
+    The parameter vector $\theta$ has dimension equal to the number of generated features (columns of $X_{\text{poly}}$).
+    
+    \item \textbf{Notes:}
+    \begin{itemize}
+        \item \textit{Feature scaling} (e.g., standardization) is mandatory when using gradient descent, because the scales of $x$ and $x^d$ differ greatly.
+        \item High-degree polynomials can easily \textit{overfit} the training data. Use cross-validation to choose $d$, or add regularization (Ridge/Lasso) to control model complexity.
+        \item Despite modeling non‑linear relationships, polynomial regression is solved exactly like ordinary linear regression once the polynomial features are constructed.
+    \end{itemize}
+\end{itemize}

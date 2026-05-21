@@ -1,0 +1,42 @@
+\documentclass{ctexart}
+\usepackage{amsmath, amssymb, enumitem}
+
+\begin{document}
+
+\appendix
+\section{最速下降方向的证明}
+\label{app:steepest_descent}
+
+设目标函数 $J(\mathbf{w})$ 在点 $\mathbf{w}$ 处可微，其梯度记为 $\nabla J(\mathbf{w})$。  
+对于任意单位方向向量 $\mathbf{d}$（即 $\|\mathbf{d}\| = 1$），$J$ 沿该方向的方向导数为
+\[
+\nabla_{\mathbf{d}} J(\mathbf{w}) = \nabla J(\mathbf{w}) \cdot \mathbf{d}.
+\]
+
+给定步长 $\alpha > 0$，沿方向 $\mathbf{d}$ 更新时，函数值的一阶近似变化量为
+\[
+\Delta J \approx \alpha \,\nabla J(\mathbf{w}) \cdot \mathbf{d}.
+\]
+要使 $J$ 下降最快，需要在 $\|\mathbf{d}\| = 1$ 的约束下最小化 $\nabla J(\mathbf{w}) \cdot \mathbf{d}$。
+
+由\textbf{柯西‑施瓦茨不等式}可知，对任意两个向量 $\mathbf{u}, \mathbf{v}$，有
+\[
+|\mathbf{u} \cdot \mathbf{v}| \le \|\mathbf{u}\| \|\mathbf{v}\|.
+\]
+取 $\mathbf{u} = \nabla J(\mathbf{w})$，$\mathbf{v} = \mathbf{d}$，并利用 $\|\mathbf{d}\| = 1$，得到
+\[
+|\nabla J(\mathbf{w}) \cdot \mathbf{d}| \le \|\nabla J(\mathbf{w})\|,
+\]
+即
+\[
+-\|\nabla J(\mathbf{w})\| \le \nabla J(\mathbf{w}) \cdot \mathbf{d} \le \|\nabla J(\mathbf{w})\|.
+\]
+所以 $\nabla J(\mathbf{w}) \cdot \mathbf{d}$ 的最小值为 $-\|\nabla J(\mathbf{w})\|$。
+
+当且仅当 $\mathbf{d}$ 与 $\nabla J(\mathbf{w})$ 反向（夹角为 $\pi$）时，不等式取等号，即
+\[
+\mathbf{d} = -\frac{\nabla J(\mathbf{w})}{\|\nabla J(\mathbf{w})\|}.
+\]
+因此，\textbf{负梯度方向}是使目标函数 $J$ 下降最快的方向。$\square$
+
+\end {document}

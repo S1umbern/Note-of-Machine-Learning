@@ -1,0 +1,51 @@
+\section{Entropy and Cross-Entropy in Information Theory}
+\label{app:entropy}
+
+In machine learning, the cross-entropy loss has a natural interpretation rooted in information theory. This appendix briefly reviews the concepts of entropy and cross-entropy, and shows how they give rise to the logistic regression cost function.
+
+\subsection{Entropy}
+Let $X$ be a discrete random variable taking values in a finite set $\mathcal{X}$ with probability mass function $P(x) = \Pr(X = x)$. The \textbf{entropy} of $X$ (or of the distribution $P$) is defined as
+\[
+H(P) = -\sum_{x \in \mathcal{X}} P(x) \log P(x).
+\]
+When the logarithm is base $2$, entropy is measured in bits; with the natural logarithm, the unit is nats.  
+\textbf{Physical meaning}: entropy equals the minimum average number of bits needed to encode independent draws from $P$ without loss (Shannon's source coding theorem). It quantifies the inherent uncertainty of the distribution.
+
+\subsection{Cross-Entropy}
+Given the true distribution $P$ and another distribution $Q$ (with $Q(x) > 0$ whenever $P(x) > 0$), the \textbf{cross-entropy} from $P$ to $Q$ is
+\[
+H(P, Q) = -\sum_{x \in \mathcal{X}} P(x) \log Q(x).
+\]
+\textbf{Physical meaning}: if we mistakenly believe the data follow $Q$ and design an optimal code for $Q$, the average code length per symbol when transmitting symbols that actually follow $P$ is exactly $H(P,Q)$. Using a wrong distribution inevitably increases the average code length.
+
+\subsection{Relation between Cross-Entropy and Entropy}
+Cross-entropy can be decomposed into entropy plus the Kullback–Leibler (KL) divergence:
+\[
+H(P, Q) = H(P) + D_{\mathrm{KL}}(P \parallel Q),
+\]
+where
+\[
+D_{\mathrm{KL}}(P \parallel Q) = \sum_{x} P(x) \log \frac{P(x)}{Q(x)}.
+\]
+The KL divergence measures the information loss when $Q$ is used to approximate $P$. By Jensen's inequality (or the log-sum inequality), $D_{\mathrm{KL}}(P \parallel Q) \ge 0$, with equality if and only if $P = Q$ almost everywhere. Consequently,
+\[
+H(P, Q) \ge H(P),
+\]
+and equality holds precisely when $Q$ matches the true distribution $P$. In words, \textbf{cross-entropy equals the entropy plus the extra average bits paid for using the wrong model $Q$}.
+
+\subsection{Connection to the Logistic Regression Cost Function}
+In binary classification, the label $y^{(i)} \in \{0,1\}$ can be regarded as a degenerate Bernoulli distribution: the true probability is $P(Y=1) = y^{(i)}$ and $P(Y=0) = 1 - y^{(i)}$. The model's prediction $h_\theta(x^{(i)})$ is an estimate of $\Pr(Y=1 \mid x^{(i)}; \theta)$, so it defines an approximate distribution
+\[
+Q(Y=1) = h_\theta(x^{(i)}), \qquad Q(Y=0) = 1 - h_\theta(x^{(i)}).
+\]
+The cross-entropy between the empirical true distribution (given by the label) and the model's prediction for a single example is therefore
+\[
+- y^{(i)} \log h_\theta(x^{(i)}) - (1 - y^{(i)}) \log \bigl(1 - h_\theta(x^{(i)})\bigr).
+\]
+Averaging over $m$ training examples yields exactly the logistic regression cost function:
+\[
+J(\theta) = -\frac{1}{m}\sum_{i=1}^{m}\Bigl[ y^{(i)}\log h_\theta(x^{(i)}) + (1-y^{(i)})\log\bigl(1 - h_\theta(x^{(i)})\bigr) \Bigr].
+\]
+Hence, \textbf{$J(\theta)$ is the average cross-entropy between the empirical label distributions and the model's predicted distributions.}
+
+Minimising $J(\theta)$ is equivalent to minimising the average KL divergence between the true (empirical) distributions and the predictions, thereby driving the model to match the training data. This information‑theoretic view explains why the cross‑entropy loss is well‑suited for classification: it directly quantifies the ``coding overhead'' incurred by using the predicted probabilities in place of the true labels, and it enjoys convexity that squared error lacks in this setting.

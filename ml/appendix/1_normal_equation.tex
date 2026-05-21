@@ -1,0 +1,70 @@
+\section{Normal Equation --- An Alternative to Gradient Descent}
+
+\subsection*{Mathematical Derivation (Linear Regression)}
+For linear regression with a design matrix \(\mathbf{X} \in \mathbb{R}^{m \times (n+1)}\) (including a column of ones for the bias term，偏置项) and parameter vector \(\boldsymbol{\theta} = [b, w_1, \dots, w_n]^\top\), the mean squared error（均方误差） cost function（代价函数） is
+\[
+J(\boldsymbol{\theta}) = \frac{1}{2m} \|\mathbf{X}\boldsymbol{\theta} - \mathbf{y}\|^2
+= \frac{1}{2m} (\mathbf{X}\boldsymbol{\theta} - \mathbf{y})^\top (\mathbf{X}\boldsymbol{\theta} - \mathbf{y}).
+\]
+Gradient of \(J\) with respect to \(\boldsymbol{\theta}\):
+\[
+\nabla_{\boldsymbol{\theta}} J(\boldsymbol{\theta}) = \frac{1}{m} \mathbf{X}^\top (\mathbf{X}\boldsymbol{\theta} - \mathbf{y}).
+\]
+
+\subsubsection*{Normal Equation (Analytical Solution)}
+Setting the gradient to zero gives the \textbf{normal equation（正规方程）}:
+\[
+\mathbf{X}^\top \mathbf{X} \boldsymbol{\theta} = \mathbf{X}^\top \mathbf{y}.
+\]
+If \(\mathbf{X}^\top \mathbf{X}\) is invertible（可逆）, the unique analytical solution（解析解） is
+\[
+\boxed{\boldsymbol{\theta} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}}.
+\]
+When \(\mathbf{X}^\top \mathbf{X}\) is singular（奇异） (e.g., redundant features, \(m < n\)), a minimum‑norm solution can be found via the \textbf{pseudoinverse（伪逆）}:
+\[
+\boldsymbol{\theta} = \mathbf{X}^+ \mathbf{y}, \quad \mathbf{X}^+ = \lim_{\epsilon \to 0} (\mathbf{X}^\top \mathbf{X} + \epsilon \mathbf{I})^{-1} \mathbf{X}^\top.
+\]
+
+\subsubsection*{Gradient Descent (Iterative Numerical Solution，迭代数值解)}
+Gradient descent iteratively updates parameters opposite to the gradient:
+\[
+\boldsymbol{\theta}^{(k+1)} = \boldsymbol{\theta}^{(k)} - \alpha \,\nabla J(\boldsymbol{\theta}^{(k)}),
+\]
+where \(\alpha > 0\) is the learning rate. It converges gradually to the minimizer \(\boldsymbol{\theta}^*\).
+
+\subsection*{Key Differences Between Normal Equation and Gradient Descent}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Optimisation approach:}
+    \begin{itemize}
+        \item Normal equation solves \(\nabla J = \mathbf{0}\) \emph{analytically} in one step (closed form，闭式解).
+        \item Gradient descent \emph{iteratively} refines \(\boldsymbol{\theta}\) until convergence.
+    \end{itemize}
+    \item \textbf{Hyperparameters（超参数）:}
+    \begin{itemize}
+        \item Normal equation requires \emph{no hyperparameter tuning}.
+        \item Gradient descent requires a carefully chosen learning rate（学习率） \(\alpha\) and possibly a schedule.
+    \end{itemize}
+    \item \textbf{Computational cost (per iteration or total):}
+    \begin{itemize}
+        \item Normal equation entails computing \((\mathbf{X}^\top \mathbf{X})^{-1}\), which costs \(O(n^3)\) for \(n\) features. It becomes slow when \(n > 10{,}000\).
+        \item Gradient descent costs \(O(k n^2)\) per iteration (with \(k =\) batch size，批量大小) and can scale to very large \(n\) by using stochastic/mini‑batch variants（随机/小批量变体）.
+    \end{itemize}
+    \item \textbf{Generalisation to other models（模型泛化性）:}
+    \begin{itemize}
+        \item Normal equation is \emph{specific} to linear regression（线性回归） (and a few other linear models with a closed‑form solution).
+        \item Gradient descent works for a wide variety of cost functions and models (logistic regression，逻辑回归; neural networks，神经网络; etc.).
+    \end{itemize}
+    \item \textbf{Numerical stability:}
+    \begin{itemize}
+        \item Normal equation may fail when \(\mathbf{X}^\top \mathbf{X}\) is ill‑conditioned（病态） or singular（奇异）; the pseudoinverse（伪逆） mitigates this but adds cost.
+        \item Gradient descent is more robust with proper preconditioning（预处理）/regularisation（正则化）.
+    \end{itemize}
+\end{itemize}
+
+\subsection*{Summary and Practice}
+\begin{itemize}
+    \item Some machine learning libraries (e.g., scikit‑learn’s \texttt{LinearRegression}) use the normal equation (or SVD‑based（基于奇异值分解的） pseudoinverse) because it is exact and fast for moderately sized datasets.
+    \item For very high‑dimensional data (\(n \gg 10{,}000\)), or when extending to non‑linear models, gradient descent (or its variants) is the recommended method.
+    \item Understanding the normal equation deepens insight into the analytic structure of linear regression, while gradient descent remains the practical workhorse for large‑scale optimisation.
+\end{itemize}

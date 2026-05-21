@@ -1,0 +1,68 @@
+\section{Classification}
+\subsection{Logistic Regression}
+
+\textbf{Model hypothesis}
+\[
+h_\theta(x) = g(\theta^T x) = \frac{1}{1 + e^{-\theta^T x}},
+\]
+where $g(z) = \dfrac{1}{1+e^{-z}}$ is the \textbf{sigmoid} (logistic) function.
+
+\medskip
+\textbf{Sigmoid function}
+\[
+g(z) = \frac{1}{1+e^{-z}},\qquad g(z) \in (0,1)
+\]
+\begin{itemize}
+    \item $g(z) \to 1$ as $z \to +\infty$; \quad $g(z) \to 0$ as $z \to -\infty$.
+    \item Output is interpreted as the probability that $y=1$:
+    \[
+    h_\theta(x) = P(y=1 \mid x;\theta), \qquad P(y=0 \mid x;\theta) = 1 - h_\theta(x).
+    \]
+\end{itemize}
+
+\medskip
+\textbf{Decision boundary}
+\begin{itemize}
+    \item Predict $y=1$ if $h_\theta(x) \ge 0.5$ $\iff$ $\theta^T x \ge 0$; predict $y=0$ otherwise.
+    \item The \textbf{decision boundary} is the set of points where $\theta^T x = 0$.
+    \item It can be \textbf{linear} (when using raw features) or \textbf{non‑linear} (by introducing polynomial features, e.g., $\theta_0 + \theta_1 x_1 + \theta_2 x_2 + \theta_3 x_1^2 + \theta_4 x_2^2 = 0$).
+\end{itemize}
+
+\medskip
+\textbf{Cost function}
+\begin{itemize}
+    \item Squared error would lead to a non‑convex(非凸) cost for logistic regression; we use the \textbf{cross‑entropy} (交叉熵) loss:
+    \[
+    J(\theta) = -\frac{1}{m}\sum_{i=1}^{m}\Bigl[ y^{(i)}\log h_\theta(x^{(i)}) + (1-y^{(i)})\log\bigl(1 - h_\theta(x^{(i)})\bigr) \Bigr].
+    \]
+    \item Vectorized form: let $h = g(X\theta)$, then
+    \[
+    J(\theta) = -\frac{1}{m}\Bigl[ y^T \log h + (1-y)^T \log(1-h) \Bigr].
+    \]
+    \item This cost is convex, so gradient descent converges to the global minimum (given proper learning rate).
+\end{itemize}
+与热力学中的熵不同，信息论中熵、交叉熵有其特定意义，详见附录B。
+
+
+\medskip
+\textbf{Gradient descent update}
+\begin{itemize}
+    \item Despite the different cost function, the gradient has the identical form as in linear regression:
+    \[
+    \frac{\partial J}{\partial \theta_j} = \frac{1}{m} \sum_{i=1}^{m} \bigl( h_\theta(x^{(i)}) - y^{(i)} \bigr)\, x_j^{(i)},
+    \]
+    \item Vectorized: $\nabla_\theta J = \frac{1}{m} X^T (g(X\theta) - y)$.
+    \item Update rule (simultaneously for all $j$):
+    \[
+    \theta := \theta - \alpha \, \nabla_\theta J.
+    \]
+    \item Feature scaling is recommended for the same reasons as in linear regression.
+\end{itemize}
+
+\medskip
+\textbf{Multiclass classification}
+\begin{itemize}
+    \item \textbf{One‑vs‑all} (one‑vs‑rest): train $K$ separate binary logistic classifiers, each distinguishing one class from the rest.
+    \item \textbf{Softmax regression} (multinomial logistic regression): direct generalization to $K$ classes, using the softmax function instead of the sigmoid.
+\end{itemize}
+
